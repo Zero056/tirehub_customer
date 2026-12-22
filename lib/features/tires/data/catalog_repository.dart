@@ -11,6 +11,24 @@ class SearchQuery {
   final double? minPrice, maxPrice;
   final bool inStock;
 
+  int get filterCount => [width, aspectRatio, rim, brand, season, minPrice, maxPrice].nonNulls.length + (inStock ? 1 : 0);
+
+  /// Wrap a value in a closure to change it; `() => null` clears it.
+  SearchQuery copyWith({int? Function()? width, int? Function()? aspectRatio, int? Function()? rim,
+          String? Function()? brand, String? Function()? season, double? Function()? minPrice,
+          double? Function()? maxPrice, bool? inStock, String? Function()? text}) =>
+      SearchQuery(
+        width: width == null ? this.width : width(),
+        aspectRatio: aspectRatio == null ? this.aspectRatio : aspectRatio(),
+        rim: rim == null ? this.rim : rim(),
+        brand: brand == null ? this.brand : brand(),
+        season: season == null ? this.season : season(),
+        minPrice: minPrice == null ? this.minPrice : minPrice(),
+        maxPrice: maxPrice == null ? this.maxPrice : maxPrice(),
+        inStock: inStock ?? this.inStock,
+        text: text == null ? this.text : text(),
+      );
+
   Map<String, dynamic> toQuery(int page) => {
         'width': width,
         'aspect_ratio': aspectRatio,
@@ -54,6 +72,15 @@ class CatalogRepository {
 
   Future<Map<String, dynamic>> filters() => _api.get<Map<String, dynamic>>('catalog.filters');
 }
+
+/// What the Search tab is showing. Other screens set it, then open the tab.
+class SearchQueryController extends Notifier<SearchQuery> {
+  @override
+  SearchQuery build() => const SearchQuery();
+  void set(SearchQuery query) => state = query;
+}
+
+final searchQueryProvider = NotifierProvider<SearchQueryController, SearchQuery>(SearchQueryController.new);
 
 final catalogRepositoryProvider = Provider((ref) => CatalogRepository(ref.read(apiClientProvider)));
 

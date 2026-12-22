@@ -499,4 +499,188 @@ class AppLocalizationsAr extends AppLocalizations {
   String instapayDeadline(int hours) {
     return 'يرجى التحويل خلال $hours ساعة وإلا سيُلغى الطلب.';
   }
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get required => 'مطلوب';
+
+  @override
+  String get passwordHint => 'استخدم 8 أحرف على الأقل';
+
+  @override
+  String get newHere => 'جديد على تاير هب؟';
+
+  @override
+  String get findYourSize => 'ابحث بمقاس الإطار';
+
+  @override
+  String get sizeHint => 'ستجده مكتوبًا على جانب الإطار';
+
+  @override
+  String get findTires => 'ابحث عن إطارات';
+
+  @override
+  String get searchTires => 'ماركة أو موديل أو مقاس';
+
+  @override
+  String get currentOrder => 'طلبك الحالي';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get filters => 'تصفية';
+
+  @override
+  String get clearFilters => 'مسح التصفية';
+
+  @override
+  String get showResults => 'عرض الإطارات';
+
+  @override
+  String tireCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إطار',
+      few: '$count إطارات',
+      two: 'إطاران',
+      one: 'إطار واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج',
+      few: '$count منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get perTire => 'للإطار';
+
+  @override
+  String get viewCart => 'عرض السلة';
+
+  @override
+  String get browseTires => 'تصفح الإطارات';
+
+  @override
+  String get removedFromCart => 'تمت الإزالة من السلة';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get size => 'المقاس';
+
+  @override
+  String get productCode => 'كود المنتج';
+
+  @override
+  String get stepPlaced => 'تم الطلب';
+
+  @override
+  String get stepConfirmed => 'مؤكد';
+
+  @override
+  String get stepOnTheWay => 'في الطريق';
+
+  @override
+  String get stepDelivered => 'تم التوصيل';
+
+  @override
+  String get stepPickedUp => 'تم الاستلام';
+
+  @override
+  String get selectDate => 'اختر التاريخ';
+
+  @override
+  String get yourVehicle => 'سيارتك (اختياري)';
+
+  @override
+  String get vehicleMake => 'الماركة';
+
+  @override
+  String get vehicleModel => 'الموديل';
+
+  @override
+  String get plateNumber => 'رقم اللوحة';
+
+  @override
+  String get chooseTire => 'اختر إطارًا (اختياري)';
+
+  @override
+  String get cancelService => 'إلغاء الطلب';
+
+  @override
+  String get cancelServiceQuestion => 'هل تريد إلغاء طلب الخدمة؟';
+
+  @override
+  String get keepIt => 'الإبقاء عليه';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get deleteAddressQuestion => 'هل تريد حذف هذا العنوان؟';
+
+  @override
+  String get noAddresses => 'لا توجد عناوين محفوظة';
+
+  @override
+  String get noPromotions => 'لا توجد عروض حاليًا';
+
+  @override
+  String get returnHowMany => 'كم إطارًا تريد إرجاعه؟';
+
+  @override
+  String get returnPickOne => 'اختر إطارًا واحدًا على الأقل للإرجاع';
+
+  @override
+  String get markAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get yourAccount => 'حسابك';
+
+  @override
+  String get helpAndOffers => 'المساعدة والعروض';
+
+  @override
+  String get referenceTooShort => 'أدخل رقم المرجع من الإيصال';
+
+  @override
+  String get openInMaps => 'فتح في خرائط جوجل';
+
+  @override
+  String get serverAddress => 'عنوان الخادم';
+
+  @override
+  String get serverHelp => 'أدخل العنوان الذي أعطاك إياه مسؤول TireHub.';
+
+  @override
+  String get serverConnect => 'اتصال';
+
+  @override
+  String get serverInvalid =>
+      'أدخل عنوان موقع يبدأ بـ https، مثل https://erp.example.com';
+
+  @override
+  String get serverNotFound =>
+      'لم يرد أي موقع TireHub على هذا العنوان. تحقق من كتابته ومن اتصالك بالإنترنت.';
+
+  @override
+  String get serverReset => 'استخدام العنوان الأصلي';
 }

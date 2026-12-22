@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session.dart';
+import '../../../core/widgets/auth_header.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/server_sheet.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -19,7 +21,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _busy = false;
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (_busy || !_form.currentState!.validate()) return;
     setState(() => _busy = true);
     await guard(context, () => ref.read(sessionProvider.notifier).login(_id.text.trim(), _pw.text));
     if (mounted) setState(() => _busy = false);
@@ -29,47 +31,46 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final t = context.t;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _form,
+      body: ListView(padding: EdgeInsets.zero, children: [
+        AuthHeader(title: t.appTitle, subtitle: t.welcome),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+          child: Form(
+            key: _form,
+            child: AutofillGroup(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Icon(Icons.tire_repair, size: 64, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(height: 8),
-                Text(t.appTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
-                Text(t.welcome, textAlign: TextAlign.center),
-                const SizedBox(height: 32),
                 TextFormField(
                   controller: _id,
-                  decoration: InputDecoration(labelText: t.identifier, prefixIcon: const Icon(Icons.person)),
+                  decoration: InputDecoration(labelText: t.identifier, prefixIcon: const Icon(Icons.person_outline)),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (v) => (v ?? '').trim().isEmpty ? t.identifier : null,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.username],
+                  validator: (v) => (v ?? '').trim().isEmpty ? t.required : null,
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
+                const SizedBox(height: 14),
+                PasswordField(
                   controller: _pw,
-                  obscureText: true,
-                  decoration: InputDecoration(labelText: t.password, prefixIcon: const Icon(Icons.lock)),
-                  validator: (v) => (v ?? '').isEmpty ? t.password : null,
-                  onFieldSubmitted: (_) => _submit(),
+                  label: t.password,
+                  autofillHints: const [AutofillHints.password],
+                  validator: (v) => (v ?? '').isEmpty ? t.required : null,
+                  onSubmitted: _submit,
                 ),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(onPressed: () => context.push('/forgot'), child: Text(t.forgotPassword)),
                 ),
-                FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: _busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t.login),
-                ),
+                const SizedBox(height: 4),
+                BusyButton(busy: _busy, onPressed: _submit, label: t.login),
+                const SizedBox(height: 28),
+                Text(t.newHere, textAlign: TextAlign.center, style: context.text.bodyMedium),
                 const SizedBox(height: 8),
                 OutlinedButton(onPressed: () => context.push('/register'), child: Text(t.register)),
+                const ServerLink(),
               ]),
             ),
           ),
         ),
-      ),
+      ]),
     );
   }
 }

@@ -500,4 +500,185 @@ class AppLocalizationsEn extends AppLocalizations {
   String instapayDeadline(int hours) {
     return 'Please transfer within $hours hours or the order is cancelled.';
   }
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get passwordHint => 'Use at least 8 characters';
+
+  @override
+  String get newHere => 'New to TireHub?';
+
+  @override
+  String get findYourSize => 'Find your tire size';
+
+  @override
+  String get sizeHint => 'Read it off the side of your tire';
+
+  @override
+  String get findTires => 'Find tires';
+
+  @override
+  String get searchTires => 'Brand, model or size';
+
+  @override
+  String get currentOrder => 'Your current order';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get showResults => 'Show tires';
+
+  @override
+  String tireCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tires',
+      one: '1 tire',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get perTire => 'per tire';
+
+  @override
+  String get viewCart => 'View cart';
+
+  @override
+  String get browseTires => 'Browse tires';
+
+  @override
+  String get removedFromCart => 'Removed from cart';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get size => 'Size';
+
+  @override
+  String get productCode => 'Product code';
+
+  @override
+  String get stepPlaced => 'Placed';
+
+  @override
+  String get stepConfirmed => 'Confirmed';
+
+  @override
+  String get stepOnTheWay => 'On the way';
+
+  @override
+  String get stepDelivered => 'Delivered';
+
+  @override
+  String get stepPickedUp => 'Picked up';
+
+  @override
+  String get selectDate => 'Choose a date';
+
+  @override
+  String get yourVehicle => 'Your vehicle (optional)';
+
+  @override
+  String get vehicleMake => 'Make';
+
+  @override
+  String get vehicleModel => 'Model';
+
+  @override
+  String get plateNumber => 'Plate number';
+
+  @override
+  String get chooseTire => 'Choose a tire (optional)';
+
+  @override
+  String get cancelService => 'Cancel request';
+
+  @override
+  String get cancelServiceQuestion => 'Cancel this service request?';
+
+  @override
+  String get keepIt => 'Keep it';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteAddressQuestion => 'Delete this address?';
+
+  @override
+  String get noAddresses => 'No saved addresses yet';
+
+  @override
+  String get noPromotions => 'No offers right now';
+
+  @override
+  String get returnHowMany => 'How many are you returning?';
+
+  @override
+  String get returnPickOne => 'Choose at least one tire to return';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get yourAccount => 'Your account';
+
+  @override
+  String get helpAndOffers => 'Help and offers';
+
+  @override
+  String get referenceTooShort => 'Enter the reference from your receipt';
+
+  @override
+  String get openInMaps => 'Open in Google Maps';
+
+  @override
+  String get serverAddress => 'Server address';
+
+  @override
+  String get serverHelp =>
+      'Enter the address your TireHub administrator gave you.';
+
+  @override
+  String get serverConnect => 'Connect';
+
+  @override
+  String get serverInvalid =>
+      'Enter a site address that starts with https, for example https://erp.example.com';
+
+  @override
+  String get serverNotFound =>
+      'No TireHub site answered at this address. Check the spelling and your internet connection.';
+
+  @override
+  String get serverReset => 'Use the original address';
 }

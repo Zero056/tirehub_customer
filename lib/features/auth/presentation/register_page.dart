@@ -44,19 +44,20 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     if (ok) context.push('/otp', extra: {'identifier': mobile, 'purpose': 'register'});
   }
 
-  String? _required(String? v) => (v ?? '').trim().isEmpty ? '•' : null;
+  String? _required(String? v) => (v ?? '').trim().isEmpty ? context.t.required : null;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    Widget field(String key, String label, {bool obscure = false, TextInputType? type, String? Function(String?)? validator}) =>
+    Widget field(String key, String label, {TextInputType? type, IconData? icon, Iterable<String>? hints, String? Function(String?)? validator}) =>
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 14),
           child: TextFormField(
             controller: _c[key],
-            obscureText: obscure,
+            textInputAction: TextInputAction.next,
+            autofillHints: hints,
             keyboardType: type,
-            decoration: InputDecoration(labelText: label),
+            decoration: InputDecoration(labelText: label, prefixIcon: icon == null ? null : Icon(icon)),
             validator: validator,
           ),
         );
@@ -64,7 +65,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       appBar: AppBar(title: Text(t.register)),
       body: Form(
         key: _form,
-        child: ListView(padding: const EdgeInsets.all(16), children: [
+        child: ListView(padding: const EdgeInsets.all(20), children: [
           SegmentedButton<String>(
             segments: [
               ButtonSegment(value: 'Individual', label: Text(t.individual), icon: const Icon(Icons.person)),
@@ -74,16 +75,23 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             onSelectionChanged: (s) => setState(() => _type = s.first),
           ),
           const SizedBox(height: 16),
-          field('name', t.fullName, validator: _required),
-          field('mobile', t.mobile, type: TextInputType.phone, validator: _required),
-          field('email', t.email, type: TextInputType.emailAddress),
-          field('pw', t.password, obscure: true, validator: (v) => (v ?? '').length < 8 ? '≥ 8' : null),
+          field('name', t.fullName, icon: Icons.person_outline, hints: const [AutofillHints.name], validator: _required),
+          field('mobile', t.mobile, icon: Icons.phone_outlined, hints: const [AutofillHints.telephoneNumberNational], type: TextInputType.phone, validator: _required),
+          field('email', t.email, icon: Icons.mail_outline, hints: const [AutofillHints.email], type: TextInputType.emailAddress),
+          PasswordField(
+            controller: _c['pw']!,
+            label: t.password,
+            autofillHints: const [AutofillHints.newPassword],
+            validator: (v) => (v ?? '').length < 8 ? t.passwordHint : null,
+          ),
+          const SizedBox(height: 14),
           if (_type == 'Company') ...[
             field('company', t.companyName, validator: _required),
             field('cr', t.commercialReg, validator: _required),
             field('tax', t.taxReg),
           ],
-          FilledButton(onPressed: _busy ? null : _submit, child: Text(t.register)),
+          const SizedBox(height: 8),
+          BusyButton(busy: _busy, onPressed: _submit, label: t.register),
         ]),
       ),
     );

@@ -4,16 +4,18 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/tire_art.dart';
 import '../../chat/data/chat_repository.dart';
 import '../data/orders_repository.dart';
+import '../../cart/presentation/cart_page.dart' show QuoteSummary;
 import 'checkout_launcher.dart';
+import 'order_progress.dart';
 
 class OrdersPage extends ConsumerWidget {
   const OrdersPage({super.key});
@@ -47,18 +49,27 @@ class _OrderList extends ConsumerWidget {
         value: orders,
         onRetry: () => ref.invalidate(ordersProvider(status)),
         builder: (list) => list.isEmpty
-            ? ListView(children: [const SizedBox(height: 120), EmptyView(message: context.t.noOrders)])
-            : ListView(children: [
+            ? ListView(children: [
+                const SizedBox(height: 60),
+                EmptyView(
+                  message: context.t.noOrders,
+                  icon: Icons.receipt_long_outlined,
+                  action: FilledButton(onPressed: () => context.go('/search'), child: Text(context.t.browseTires)),
+                ),
+              ])
+            : ListView(padding: const EdgeInsets.all(16), children: [
                 for (final o in list)
-                  ListTile(
-                    title: Text('${o['name']}'),
-                    subtitle: Text(DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
-                        .format(DateTime.parse('${o['created']}'))),
-                    trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(money(o['grand_total'] as num?, o['currency'], context)),
-                      Text('${o['status']}', style: Theme.of(context).textTheme.labelSmall),
-                    ]),
-                    onTap: () => context.push('/orders/${o['name']}'),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Card(
+                      child: InkWell(
+                        onTap: () => context.push('/orders/${o['name']}'),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: OrderProgress(order: o, showRoad: status == 'current'),
+                        ),
+                      ),
+                    ),
                   ),
               ]),
       ),
@@ -82,15 +93,60 @@ class OrderDetailPage extends ConsumerWidget {
         builder: (o) {
           final delivery = o['delivery'] as Map?;
           final cur = o['currency'] as String?;
+          final canChat = delivery != null &&
+              const ['Assigned', 'Accepted', 'In Transit', 'Arrived'].contains(delivery['status']) &&
+              (ref.watch(appConfigProvider).value?.driverChat ?? false);
           return RefreshIndicator(
             onRefresh: () => ref.refresh(orderDetailProvider(name).future),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Row(children: [StatusChip('${o['status']}'), const SizedBox(width: 8), Text('${o['payment_status']}')]),
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      StatusChip('${o['status']}'),
+                      if (o['status'] != 'Cancelled') StatusChip('${o['payment_status']}'),
+                    ]),
+                    if (o['status'] != 'Cancelled' && o['status'] != 'Returned') ...[
+                      const SizedBox(height: 16),
+                      OrderProgress(order: o, showHeader: false),
+                    ],
+                    if (delivery?['scheduled_date'] != null) ...[
+                      const SizedBox(height: 14),
+                      Row(children: [
+                        Icon(Icons.event_outlined, size: 20, color: context.colors.primary),
+                        const SizedBox(width: 8),
+                        Text('${t.delivery}: ${shortDate(delivery!['scheduled_date'], context)}', style: context.text.bodyLarge),
+                      ]),
+                    ],
+                    if (delivery?['tracking_enabled'] == 1) ...[
+                      const SizedBox(height: 14),
+                      FilledButton.icon(
+                        icon: const Icon(Icons.location_on_outlined),
+                        label: Text(t.trackDelivery),
+                        onPressed: () => context.push('/orders/$name/track'),
+                      ),
+                    ],
+                    if (canChat) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.chat_bubble_outline),
+                        label: Text(t.chatWithDriver),
+                        onPressed: () => guard(context, () async {
+                          final conv = await ref.read(chatRepositoryProvider).openOrderChat(name);
+                          if (context.mounted) context.push('/chat/$conv?title=${Uri.encodeComponent(t.chatWithDriver)}');
+                        }),
+                      ),
+                    ],
+                  ]),
+                ),
+              ),
               if (o['awaiting_payment'] == true)
                 Card(
-                  color: Theme.of(context).colorScheme.tertiaryContainer,
+                  margin: const EdgeInsets.only(top: 12),
+                  color: context.colors.secondaryContainer,
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(16),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       if ((o['payment'] as Map?)?['type'] == 'instapay') ...[
                         ListTile(
@@ -119,46 +175,37 @@ class OrderDetailPage extends ConsumerWidget {
                     ]),
                   ),
                 ),
-              if (delivery != null)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.local_shipping_outlined),
-                    title: Text('${t.delivery}: ${delivery['status']}'),
-                    subtitle: delivery['scheduled_date'] != null ? Text('${delivery['scheduled_date']}') : null,
-                    trailing: delivery['tracking_enabled'] == 1
-                        ? FilledButton(onPressed: () => context.push('/orders/$name/track'), child: Text(t.trackDelivery))
-                        : null,
-                  ),
-                ),
-              if (delivery != null &&
-                  const ['Assigned', 'Accepted', 'In Transit', 'Arrived'].contains(delivery['status']) &&
-                  (ref.watch(appConfigProvider).value?.driverChat ?? false))
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.chat_bubble_outline),
-                  label: Text(t.chatWithDriver),
-                  onPressed: () => guard(context, () async {
-                    final conv = await ref.read(chatRepositoryProvider).openOrderChat(name);
-                    if (context.mounted) context.push('/chat/$conv?title=${Uri.encodeComponent(t.chatWithDriver)}');
-                  }),
-                ),
-              const SizedBox(height: 8),
-              for (final i in (o['items'] as List).cast<Map>())
-                ListTile(
-                  dense: true,
-                  title: Text('${i['item_name'] ?? i['item']}'),
-                  subtitle: Text('${i['qty']} × ${money(i['rate'] as num?, cur, context)}'),
-                  trailing: Text(money(i['amount'] as num?, cur, context)),
-                ),
-              const Divider(),
-              _Line(t.subtotal, money(o['subtotal'] as num?, cur, context)),
-              if ((o['delivery_charge'] as num? ?? 0) > 0) _Line(t.deliveryCharge, money(o['delivery_charge'] as num?, cur, context)),
-              if ((o['service_charge'] as num? ?? 0) > 0) _Line(t.serviceCharge, money(o['service_charge'] as num?, cur, context)),
-              if ((o['discount_amount'] as num? ?? 0) > 0) _Line(t.discount, '- ${money(o['discount_amount'] as num?, cur, context)}'),
-              if ((o['tax_amount'] as num? ?? 0) > 0) _Line(t.tax, money(o['tax_amount'] as num?, cur, context)),
-              _Line(t.total, money(o['grand_total'] as num?, cur, context), bold: true),
+              Panel(
+                title: t.orderDetails,
+                child: Column(children: [
+                  for (final i in (o['items'] as List).cast<Map>())
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Row(children: [
+                        const TireArt(size: 48),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('${i['item_name'] ?? i['item']}', style: context.text.titleSmall),
+                            Text(isolate('${(i['qty'] as num).toInt()} × ${money(i['rate'] as num?, cur, context)}'), style: context.text.bodySmall),
+                          ]),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(money(i['amount'] as num?, cur, context), style: context.text.titleSmall),
+                      ]),
+                    ),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  QuoteSummary(o),
+                ]),
+              ),
               const SizedBox(height: 16),
               if (o['has_invoice'] == true)
-                OutlinedButton.icon(icon: const Icon(Icons.receipt_long), label: Text(t.invoice), onPressed: () => _openInvoice(context, ref)),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: OutlinedButton.icon(
+                      icon: const Icon(Icons.receipt_long), label: Text(t.invoice), onPressed: () => _openInvoice(context, ref)),
+                ),
               if (o['status'] == 'Delivered' || o['status'] == 'Completed')
                 OutlinedButton.icon(
                   icon: const Icon(Icons.assignment_return_outlined),
@@ -216,20 +263,5 @@ class OrderDetailPage extends ConsumerWidget {
       ref.invalidate(orderDetailProvider(name));
       ref.invalidate(ordersProvider);
     }
-  }
-}
-
-class _Line extends StatelessWidget {
-  const _Line(this.label, this.value, {this.bold = false});
-  final String label, value;
-  final bool bold;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = bold ? const TextStyle(fontWeight: FontWeight.bold) : null;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(children: [Expanded(child: Text(label, style: style)), Text(value, style: style)]),
-    );
   }
 }

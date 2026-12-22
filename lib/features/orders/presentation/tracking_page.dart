@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/config/env.dart';
 import '../../../core/widgets/common.dart';
 import '../data/orders_repository.dart';
 
@@ -70,16 +72,19 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
           ? const Center(child: CircularProgressIndicator())
           : _data!['tracking'] != true || driver == null
               ? EmptyView(message: t.trackingUnavailable, icon: Icons.location_off_outlined)
-              : kIsWeb
-                  // Browser preview has no Maps key: show the driver's position as text.
-                  ? ListView(padding: const EdgeInsets.all(24), children: [
-                      ListTile(leading: const Icon(Icons.local_shipping), title: Text(t.driverOnTheWay), subtitle: Text('${_data!['status']}')),
-                      ListTile(
-                        leading: const Icon(Icons.my_location),
-                        title: Text('${driver['latitude']}, ${driver['longitude']}'),
-                        subtitle: Text('${driver['recorded_at']}'),
+              : kIsWeb || !Env.mapsEnabled
+                  ? EmptyView(
+                      message: '${t.driverOnTheWay}\n${context.label(_data!['status'])}',
+                      icon: Icons.local_shipping_outlined,
+                      action: FilledButton.icon(
+                        icon: const Icon(Icons.map_outlined),
+                        label: Text(t.openInMaps),
+                        onPressed: () => launchUrl(
+                          Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': '${driver['latitude']},${driver['longitude']}'}),
+                          mode: LaunchMode.externalApplication,
+                        ),
                       ),
-                    ])
+                    )
                   : Column(children: [
                   Expanded(
                     child: GoogleMap(
@@ -88,7 +93,14 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
                       onMapCreated: (c) => _map = c,
                     ),
                   ),
-                  ListTile(leading: const Icon(Icons.local_shipping), title: Text(t.driverOnTheWay), subtitle: Text('${_data!['status']}')),
+                  BottomBar(
+                    child: Row(children: [
+                      Icon(Icons.local_shipping, color: context.colors.primary),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(t.driverOnTheWay, style: context.text.titleMedium)),
+                      StatusChip('${_data!['status']}'),
+                    ]),
+                  ),
                 ]),
     );
   }

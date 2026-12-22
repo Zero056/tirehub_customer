@@ -20,5 +20,7 @@ class Tire {
   bool get available => raw['available'] == true;
   int? get deliveryDays => raw['delivery_estimate_days'] ?? raw['lead_days'];
   Map<String, dynamic>? get warranty => raw['warranty'] as Map<String, dynamic>?;
+  /// Size plus load/speed rating, as printed on the sidewall.
+  String get marking => '$size ${loadIndex ?? ''}${speedRating ?? ''}'.trim();
   String get title => '$brand $model';
 }

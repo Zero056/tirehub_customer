@@ -10,6 +10,7 @@ import '../../features/cart/presentation/cart_page.dart';
 import '../../features/cart/presentation/checkout_page.dart';
 import '../../features/chat/presentation/chat_page.dart';
 import '../../features/home/presentation/home_page.dart';
+import '../../features/orders/data/orders_repository.dart';
 import '../../features/orders/presentation/instapay_page.dart';
 import '../../features/orders/presentation/orders_page.dart';
 import '../../features/orders/presentation/tracking_page.dart';
@@ -59,7 +60,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/', builder: (_, _) => const HomePage())]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/search', builder: (_, s) => SearchPage(initialBrand: s.uri.queryParameters['brand'])),
+            GoRoute(path: '/search', builder: (_, _) => const SearchPage()),
           ]),
           StatefulShellBranch(routes: [GoRoute(path: '/cart', builder: (_, _) => const CartPage())]),
           StatefulShellBranch(routes: [GoRoute(path: '/orders', builder: (_, _) => const OrdersPage())]),
@@ -104,16 +105,19 @@ class _Shell extends ConsumerWidget {
       body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        onDestinationSelected: (i) {
+          if (i == 0 || i == 3) ref.invalidate(ordersProvider); // order status changes on the server
+          shell.goBranch(i, initialLocation: i == shell.currentIndex);
+        },
         destinations: [
-          NavigationDestination(icon: const Icon(Icons.home_outlined), label: t.home),
+          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: t.home),
           NavigationDestination(icon: const Icon(Icons.search), label: t.search),
           NavigationDestination(
             icon: Badge(isLabelVisible: cartCount > 0, label: Text('$cartCount'), child: const Icon(Icons.shopping_cart_outlined)),
             label: t.cart,
           ),
-          NavigationDestination(icon: const Icon(Icons.receipt_long_outlined), label: t.orders),
-          NavigationDestination(icon: const Icon(Icons.person_outline), label: t.profile),
+          NavigationDestination(icon: const Icon(Icons.receipt_long_outlined), selectedIcon: const Icon(Icons.receipt_long), label: t.orders),
+          NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: t.profile),
         ],
       ),
     );

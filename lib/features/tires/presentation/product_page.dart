@@ -1,11 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/env.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/tire_art.dart';
 import '../../cart/application/cart_controller.dart';
 import '../../orders/data/orders_repository.dart';
 import '../data/catalog_repository.dart';
+import '../domain/tire.dart';
+import 'tire_card.dart';
 
 class ProductPage extends ConsumerStatefulWidget {
   const ProductPage({super.key, required this.sku});
@@ -21,73 +25,92 @@ class _ProductPageState extends ConsumerState<ProductPage> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
+    final c = context.colors;
     final product = ref.watch(productProvider(widget.sku));
     final promos = ref.watch(promotionsProvider).value ?? const [];
+    final cartCount = ref.watch(cartProvider).length;
+    final router = GoRouter.of(context); // the snackbar can outlive this page
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: c.surface,
+      appBar: AppBar(backgroundColor: c.surface, actions: [
+        IconButton(
+          tooltip: t.cart,
+          icon: Badge(isLabelVisible: cartCount > 0, label: Text('$cartCount'), child: const Icon(Icons.shopping_cart_outlined)),
+          onPressed: () => context.go('/cart'),
+        ),
+        const SizedBox(width: 8),
+      ]),
       body: AsyncView(
         value: product,
         onRetry: () => ref.invalidate(productProvider(widget.sku)),
         builder: (tire) {
           final spec = <(String, String?)>[
-            (t.brand, tire.brand),
-            ('Size', tire.size),
-            (t.season, tire.season),
+            (t.size, tire.size),
+            (t.season, context.label(tire.season)),
             (t.loadIndex, tire.loadIndex?.toString()),
             (t.speedRating, tire.speedRating),
             (t.origin, tire.origin),
-            ('SKU', tire.sku),
+            (t.productCode, tire.sku),
             if (tire.raw['dot_code'] != null) ('DOT', '${tire.raw['dot_code']}'),
           ];
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            _Gallery(images: tire.images.isNotEmpty ? tire.images : [?tire.image]),
-            Text(tire.title, style: Theme.of(context).textTheme.headlineSmall),
-            Text(tire.size, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(money(tire.price, tire.currency, context), style: Theme.of(context).textTheme.headlineMedium),
-            Text(tire.available ? t.available : t.unavailable),
-            if (tire.deliveryDays != null) Text(t.deliveryEstimate(tire.deliveryDays!)),
-            if (tire.warranty != null)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.verified_outlined),
-                title: Text(t.warranty),
-                subtitle: Text(t.warrantyMonths((tire.warranty!['warranty_months'] as num).toInt())),
-              ),
-            for (final p in promos.take(2))
-              Card(child: ListTile(leading: const Icon(Icons.local_offer_outlined), title: Text('${p['title']}'))),
-            const SizedBox(height: 8),
-            Text(t.specifications, style: Theme.of(context).textTheme.titleMedium),
-            Table(children: [
-              for (final (k, v) in spec)
-                if (v != null) TableRow(children: [Padding(padding: const EdgeInsets.all(4), child: Text(k)), Padding(padding: const EdgeInsets.all(4), child: Text(v))]),
+          return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+            _Gallery(tire: tire),
+            const SizedBox(height: 20),
+            Text(tire.brand, style: context.text.titleSmall?.copyWith(color: c.onSurfaceVariant)),
+            Text(tire.model, style: context.text.headlineMedium),
+            const SizedBox(height: 4),
+            Text(tire.marking, textDirection: TextDirection.ltr, textAlign: TextAlign.start, style: context.text.titleMedium?.copyWith(color: c.onSurfaceVariant)),
+            const SizedBox(height: 16),
+            Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+              Text(money(tire.price, tire.currency, context), style: context.text.headlineSmall),
+              const SizedBox(width: 6),
+              Expanded(child: Text(t.perTire, style: context.text.bodyMedium?.copyWith(color: c.onSurfaceVariant))),
+              StockLabel(available: tire.available, label: tire.available ? t.available : t.unavailable),
             ]),
+            const SizedBox(height: 16),
+            if (tire.deliveryDays != null) _Fact(Icons.local_shipping_outlined, t.deliveryEstimate(tire.deliveryDays!)),
+            if (tire.warranty != null)
+              _Fact(Icons.verified_outlined, '${t.warranty}: ${t.warrantyMonths((tire.warranty!['warranty_months'] as num).toInt())}'),
+            for (final p in promos.take(2)) _Fact(Icons.local_offer_outlined, '${p['title']}'),
+            SectionTitle(t.specifications, padding: const EdgeInsets.only(top: 20, bottom: 4)),
+            for (final (k, v) in spec)
+              if (v != null && v.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(children: [
+                    Expanded(child: Text(k, style: context.text.bodyMedium?.copyWith(color: c.onSurfaceVariant))),
+                    Expanded(child: Text(v, textAlign: TextAlign.end, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w700))),
+                  ]),
+                ),
+                const Divider(),
+              ],
           ]);
         },
       ),
       bottomNavigationBar: product.maybeWhen(
-        data: (tire) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              IconButton(onPressed: _qty > 1 ? () => setState(() => _qty--) : null, icon: const Icon(Icons.remove)),
-              Text('$_qty', style: Theme.of(context).textTheme.titleLarge),
-              IconButton(onPressed: _qty < 20 ? () => setState(() => _qty++) : null, icon: const Icon(Icons.add)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.add_shopping_cart),
-                  label: Text(t.addToCart),
-                  onPressed: tire.available
-                      ? () {
-                          ref.read(cartProvider.notifier).add(tire.sku, '${tire.title} ${tire.size}', qty: _qty);
-                          showSnack(context, t.added);
-                        }
-                      : null,
+        data: (tire) => BottomBar(
+          child: Row(children: [
+            QtyStepper(value: _qty, onChanged: (v) => setState(() => _qty = v)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton(
+                style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+                onPressed: tire.available
+                    ? () {
+                        ref.read(cartProvider.notifier).add(tire.sku, '${tire.title} ${tire.size}', qty: _qty);
+                        showSnack(context, t.added, actionLabel: t.viewCart, onAction: () => router.go('/cart'));
+                      }
+                    : null,
+                child: Text(
+                  tire.available
+                      ? '${t.addToCart}\n${money(tire.price == null ? null : tire.price! * _qty, tire.currency, context)}'
+                      : t.unavailable,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(height: 1.2),
                 ),
               ),
-            ]),
-          ),
+            ),
+          ]),
         ),
         orElse: () => null,
       ),
@@ -95,11 +118,26 @@ class _ProductPageState extends ConsumerState<ProductPage> {
   }
 }
 
+class _Fact extends StatelessWidget {
+  const _Fact(this.icon, this.text);
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          Icon(icon, size: 22, color: context.colors.primary),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: context.text.bodyLarge)),
+        ]),
+      );
+}
 
 /// Swipeable product photos (Item / Tire Specification image + attached photos).
 class _Gallery extends StatefulWidget {
-  const _Gallery({required this.images});
-  final List<String> images;
+  const _Gallery({required this.tire});
+  final Tire tire;
 
   @override
   State<_Gallery> createState() => _GalleryState();
@@ -110,34 +148,37 @@ class _GalleryState extends State<_Gallery> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.images.isEmpty) {
-      return const AspectRatio(aspectRatio: 1.6, child: Icon(Icons.tire_repair, size: 120));
-    }
+    final images = widget.tire.images.isNotEmpty ? widget.tire.images : [?widget.tire.image];
+    final art = Center(child: TireArt(size: 250, marking: widget.tire.marking));
     return Column(children: [
-      AspectRatio(
-        aspectRatio: 1.3,
-        child: PageView(
-          onPageChanged: (i) => setState(() => _page = i),
-          children: [
-            for (final img in widget.images)
-              Image.network(Env.imageUrl(img), fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, size: 80)),
-          ],
-        ),
-      ),
-      if (widget.images.length > 1)
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (var i = 0; i < widget.images.length; i++)
-            Container(
-              margin: const EdgeInsets.all(3),
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i == _page ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
+      SizedBox(
+        height: 260,
+        child: images.isEmpty
+            ? art
+            : PageView(
+                onPageChanged: (i) => setState(() => _page = i),
+                children: [
+                  for (final img in images)
+                    Image.network(Env.imageUrl(img), fit: BoxFit.contain, errorBuilder: (_, _, _) => art),
+                ],
               ),
-            ),
-        ]),
+      ),
+      if (images.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (var i = 0; i < images.length; i++)
+              Container(
+                margin: const EdgeInsets.all(3),
+                width: i == _page ? 20 : 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(4),
+                  color: i == _page ? context.colors.primary : context.colors.outlineVariant,
+                ),
+              ),
+          ]),
+        ),
     ]);
   }
 }

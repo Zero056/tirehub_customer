@@ -22,6 +22,7 @@ class _OtpPageState extends ConsumerState<OtpPage> {
   bool _busy = false;
 
   Future<void> _verify() async {
+    if (_busy || _code.text.trim().length < 6) return;
     setState(() => _busy = true);
     await guard(context, () async {
       final repo = ref.read(authRepositoryProvider);
@@ -42,20 +43,31 @@ class _OtpPageState extends ConsumerState<OtpPage> {
     return Scaffold(
       appBar: AppBar(title: Text(t.otpTitle)),
       body: ListView(padding: const EdgeInsets.all(24), children: [
-        Text(t.otpSent(widget.identifier)),
-        const SizedBox(height: 16),
+        Text(t.otpSent(widget.identifier), style: context.text.bodyLarge),
+        const SizedBox(height: 24),
         TextField(
           controller: _code,
+          autofocus: true,
+          // Signing in needs nothing but the code, so the sixth digit submits it.
+          onChanged: (v) {
+            setState(() {});
+            if (v.trim().length == 6 && widget.purpose != 'reset_password') _verify();
+          },
+          decoration: const InputDecoration(counterText: ''),
           keyboardType: TextInputType.number,
           maxLength: 6,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 28, letterSpacing: 12),
+          style: const TextStyle(fontSize: 32, letterSpacing: 14, fontWeight: FontWeight.w800),
           autofillHints: const [AutofillHints.oneTimeCode],
         ),
         if (widget.purpose == 'reset_password')
-          TextField(controller: _newPw, obscureText: true, decoration: InputDecoration(labelText: t.newPassword)),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: _busy ? null : _verify, child: Text(t.verify)),
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: PasswordField(controller: _newPw, label: t.newPassword, onSubmitted: _verify),
+          ),
+        const SizedBox(height: 24),
+        BusyButton(busy: _busy, onPressed: _code.text.trim().length < 6 ? null : _verify, label: t.verify),
+        const SizedBox(height: 8),
         TextButton(
           onPressed: () => guard(context, () => ref.read(authRepositoryProvider).requestOtp(widget.identifier, widget.purpose)),
           child: Text(t.resend),
@@ -81,11 +93,17 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     return Scaffold(
       appBar: AppBar(title: Text(t.resetPassword)),
       body: ListView(padding: const EdgeInsets.all(24), children: [
-        TextField(controller: _id, decoration: InputDecoration(labelText: t.identifier)),
+        TextField(
+          controller: _id,
+          autofocus: true,
+          keyboardType: TextInputType.emailAddress,
+          decoration: InputDecoration(labelText: t.identifier, prefixIcon: const Icon(Icons.person_outline)),
+        ),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: () async {
             final id = _id.text.trim();
+            if (id.isEmpty) return;
             final ok = await guard(context, () => ref.read(authRepositoryProvider).requestOtp(id, 'reset_password'));
             if (ok && context.mounted) context.push('/otp', extra: {'identifier': id, 'purpose': 'reset_password'});
           },

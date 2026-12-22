@@ -193,5 +193,73 @@
         "type": "int"
       }
     }
-  }
+  },
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "required": "Required",
+  "passwordHint": "Use at least 8 characters",
+  "newHere": "New to TireHub?",
+  "findYourSize": "Find your tire size",
+  "sizeHint": "Read it off the side of your tire",
+  "findTires": "Find tires",
+  "searchTires": "Brand, model or size",
+  "currentOrder": "Your current order",
+  "seeAll": "See all",
+  "filters": "Filters",
+  "clearFilters": "Clear filters",
+  "showResults": "Show tires",
+  "tireCount": "{count, plural, =1{1 tire} other{{count} tires}}",
+  "@tireCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "perTire": "per tire",
+  "viewCart": "View cart",
+  "browseTires": "Browse tires",
+  "removedFromCart": "Removed from cart",
+  "undo": "Undo",
+  "size": "Size",
+  "productCode": "Product code",
+  "stepPlaced": "Placed",
+  "stepConfirmed": "Confirmed",
+  "stepOnTheWay": "On the way",
+  "stepDelivered": "Delivered",
+  "stepPickedUp": "Picked up",
+  "selectDate": "Choose a date",
+  "yourVehicle": "Your vehicle (optional)",
+  "vehicleMake": "Make",
+  "vehicleModel": "Model",
+  "plateNumber": "Plate number",
+  "chooseTire": "Choose a tire (optional)",
+  "cancelService": "Cancel request",
+  "cancelServiceQuestion": "Cancel this service request?",
+  "keepIt": "Keep it",
+  "delete": "Delete",
+  "deleteAddressQuestion": "Delete this address?",
+  "noAddresses": "No saved addresses yet",
+  "noPromotions": "No offers right now",
+  "returnHowMany": "How many are you returning?",
+  "returnPickOne": "Choose at least one tire to return",
+  "markAllRead": "Mark all as read",
+  "yourAccount": "Your account",
+  "helpAndOffers": "Help and offers",
+  "referenceTooShort": "Enter the reference from your receipt",
+  "openInMaps": "Open in Google Maps",
+  "serverAddress": "Server address",
+  "serverHelp": "Enter the address your TireHub administrator gave you.",
+  "serverConnect": "Connect",
+  "serverInvalid": "Enter a site address that starts with https, for example https://erp.example.com",
+  "serverNotFound": "No TireHub site answered at this address. Check the spelling and your internet connection.",
+  "serverReset": "Use the original address"
 }

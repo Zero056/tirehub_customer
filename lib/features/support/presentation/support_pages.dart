@@ -33,7 +33,8 @@ class SupportPage extends ConsumerWidget {
           : null,
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(ticketsProvider.future),
-        child: ListView(children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), children: [
+          Card(child: Column(children: [
           if (support['hours'] != null) ListTile(leading: const Icon(Icons.schedule), title: Text('${support['hours']}')),
           if (support['phone'] != null)
             ListTile(
@@ -57,20 +58,17 @@ class SupportPage extends ConsumerWidget {
               subtitle: Text('${support['email']}'),
               onTap: () => launchUrl(Uri(scheme: 'mailto', path: '${support['email']}')),
             ),
+          ])),
           if (config.supportTickets) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Text(t.tickets, style: Theme.of(context).textTheme.titleMedium),
-            ),
+            SectionTitle(t.tickets, padding: const EdgeInsets.fromLTRB(4, 16, 4, 10)),
             AsyncView(
               value: tickets,
               onRetry: () => ref.invalidate(ticketsProvider),
               builder: (rows) => rows.isEmpty
-                  ? Padding(padding: const EdgeInsets.all(24), child: EmptyView(message: t.noTickets))
+                  ? Padding(padding: const EdgeInsets.all(24), child: EmptyView(message: t.noTickets, icon: Icons.support_agent))
                   : Column(children: [
                       for (final c in rows)
-                        ListTile(
+                        Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
                           leading: Badge(
                             isLabelVisible: (c['unread'] ?? 0) > 0,
                             label: Text('${c['unread']}'),
@@ -83,7 +81,7 @@ class SupportPage extends ConsumerWidget {
                             await context.push('/chat/${c['name']}');
                             ref.invalidate(ticketsProvider);
                           },
-                        ),
+                        )),
                     ]),
             ),
           ],
@@ -114,14 +112,17 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
       appBar: AppBar(title: Text(t.newTicket)),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         if (widget.order != null) ListTile(leading: const Icon(Icons.receipt_long), title: Text(widget.order!)),
-        TextField(controller: _subject, maxLength: 140, decoration: InputDecoration(labelText: t.subject)),
-        TextField(controller: _description, maxLines: 6, maxLength: 2000, decoration: InputDecoration(labelText: t.description)),
-        const SizedBox(height: 12),
-        FilledButton(
-          onPressed: _busy
+        TextField(controller: _subject, maxLength: 140, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: t.subject, counterText: '')),
+        const SizedBox(height: 14),
+        TextField(controller: _description, maxLines: 6, maxLength: 2000, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: t.description, alignLabelWithHint: true)),
+      ]),
+      bottomNavigationBar: BottomBar(
+        child: BusyButton(
+          busy: _busy,
+          label: t.submit,
+          onPressed: _subject.text.trim().isEmpty || _description.text.trim().isEmpty
               ? null
               : () async {
-                  if (_subject.text.trim().isEmpty || _description.text.trim().isEmpty) return;
                   setState(() => _busy = true);
                   Map<String, dynamic>? res;
                   await guard(context, () async {
@@ -132,9 +133,8 @@ class _NewTicketPageState extends ConsumerState<NewTicketPage> {
                   setState(() => _busy = false);
                   if (res != null) context.pushReplacement('/chat/${res!['conversation']}');
                 },
-          child: Text(t.submit),
         ),
-      ]),
+      ),
     );
   }
 }

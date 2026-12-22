@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/env.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../data/orders_repository.dart';
 
@@ -33,7 +34,7 @@ class _InstaPayPageState extends ConsumerState<InstaPayPage> {
   }
 
   Future<void> _submit() async {
-    if (_reference.text.trim().length < 4) return;
+    if (_reference.text.trim().length < 4) return showSnack(context, context.t.referenceTooShort);
     setState(() => _busy = true);
     final ok = await guard(context, () => ref.read(apiClientProvider).post('orders.submit_instapay', body: {
           'name': widget.order,
@@ -50,6 +51,8 @@ class _InstaPayPageState extends ConsumerState<InstaPayPage> {
   Widget build(BuildContext context) {
     final t = context.t;
     final detail = ref.watch(orderDetailProvider(widget.order));
+    final payment = detail.value?['payment'] as Map?;
+    final canSubmit = payment?['type'] == 'instapay' && payment?['status'] != 'Awaiting Confirmation';
     return Scaffold(
       appBar: AppBar(title: Text(t.instapayTitle)),
       body: AsyncView(
@@ -58,7 +61,7 @@ class _InstaPayPageState extends ConsumerState<InstaPayPage> {
         builder: (o) {
           final p = o['payment'] as Map?;
           if (p == null || p['type'] != 'instapay') {
-            return EmptyView(message: '${o['status']}', icon: Icons.check_circle_outline);
+            return EmptyView(message: context.label(o['status']), icon: Icons.check_circle_outline);
           }
           if (p['status'] == 'Awaiting Confirmation') {
             return Padding(
@@ -82,9 +85,9 @@ class _InstaPayPageState extends ConsumerState<InstaPayPage> {
                 );
           return ListView(padding: const EdgeInsets.all(16), children: [
             Card(
-              color: Theme.of(context).colorScheme.primaryContainer,
+              color: context.colors.primaryContainer,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 child: Column(children: [
                   Text(t.instapayAmount),
                   Text(money(p['amount'] as num?, p['currency'] as String?, context),
@@ -94,7 +97,7 @@ class _InstaPayPageState extends ConsumerState<InstaPayPage> {
             ),
             const SizedBox(height: 8),
             for (final (i, step) in [t.instapayStep1, t.instapayStep2, t.instapayStep3, t.instapayStep4].indexed)
-              ListTile(dense: true, leading: CircleAvatar(radius: 12, child: Text('${i + 1}')), title: Text(step)),
+              ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: CircleAvatar(radius: 14, backgroundColor: Road.asphalt, foregroundColor: Colors.white, child: Text('${i + 1}')), title: Text(step)),
             copyRow(t.instapayAddress, p['instapay_address'] as String?),
             copyRow(t.instapayMobile, p['instapay_mobile'] as String?),
             if ((p['account_name'] ?? '').toString().isNotEmpty)
@@ -108,18 +111,18 @@ class _InstaPayPageState extends ConsumerState<InstaPayPage> {
             Text(t.instapayDeadline((p['timeout_hours'] as num? ?? 24).toInt()), style: Theme.of(context).textTheme.bodySmall),
             const Divider(height: 32),
             TextField(controller: _reference, decoration: InputDecoration(labelText: t.transferReference)),
+            const SizedBox(height: 12),
             TextField(controller: _note, decoration: InputDecoration(labelText: t.transferNote)),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             OutlinedButton.icon(
               icon: Icon(_receipt == null ? Icons.receipt_long_outlined : Icons.check_circle),
               label: Text(_receipt == null ? t.addReceipt : t.receiptAdded),
               onPressed: _pickReceipt,
             ),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: _busy ? null : _submit, child: Text(t.iHaveTransferred)),
           ]);
         },
       ),
+      bottomNavigationBar: canSubmit ? BottomBar(child: BusyButton(busy: _busy, onPressed: _submit, label: t.iHaveTransferred)) : null,
     );
   }
 }

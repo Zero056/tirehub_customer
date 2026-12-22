@@ -1048,6 +1048,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please transfer within {hours} hours or the order is cancelled.'**
   String instapayDeadline(int hours);
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters'**
+  String get passwordHint;
+
+  /// No description provided for @newHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New to TireHub?'**
+  String get newHere;
+
+  /// No description provided for @findYourSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your tire size'**
+  String get findYourSize;
+
+  /// No description provided for @sizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it off the side of your tire'**
+  String get sizeHint;
+
+  /// No description provided for @findTires.
+  ///
+  /// In en, this message translates to:
+  /// **'Find tires'**
+  String get findTires;
+
+  /// No description provided for @searchTires.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, model or size'**
+  String get searchTires;
+
+  /// No description provided for @currentOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current order'**
+  String get currentOrder;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @showResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tires'**
+  String get showResults;
+
+  /// No description provided for @tireCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tire} other{{count} tires}}'**
+  String tireCount(int count);
+
+  /// No description provided for @itemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String itemCount(int count);
+
+  /// No description provided for @perTire.
+  ///
+  /// In en, this message translates to:
+  /// **'per tire'**
+  String get perTire;
+
+  /// No description provided for @viewCart.
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get viewCart;
+
+  /// No description provided for @browseTires.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse tires'**
+  String get browseTires;
+
+  /// No description provided for @removedFromCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from cart'**
+  String get removedFromCart;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get size;
+
+  /// No description provided for @productCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Product code'**
+  String get productCode;
+
+  /// No description provided for @stepPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed'**
+  String get stepPlaced;
+
+  /// No description provided for @stepConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get stepConfirmed;
+
+  /// No description provided for @stepOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get stepOnTheWay;
+
+  /// No description provided for @stepDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get stepDelivered;
+
+  /// No description provided for @stepPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get stepPickedUp;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get selectDate;
+
+  /// No description provided for @yourVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vehicle (optional)'**
+  String get yourVehicle;
+
+  /// No description provided for @vehicleMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make'**
+  String get vehicleMake;
+
+  /// No description provided for @vehicleModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get vehicleModel;
+
+  /// No description provided for @plateNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate number'**
+  String get plateNumber;
+
+  /// No description provided for @chooseTire.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a tire (optional)'**
+  String get chooseTire;
+
+  /// No description provided for @cancelService.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelService;
+
+  /// No description provided for @cancelServiceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this service request?'**
+  String get cancelServiceQuestion;
+
+  /// No description provided for @keepIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get keepIt;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleteAddressQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this address?'**
+  String get deleteAddressQuestion;
+
+  /// No description provided for @noAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved addresses yet'**
+  String get noAddresses;
+
+  /// No description provided for @noPromotions.
+  ///
+  /// In en, this message translates to:
+  /// **'No offers right now'**
+  String get noPromotions;
+
+  /// No description provided for @returnHowMany.
+  ///
+  /// In en, this message translates to:
+  /// **'How many are you returning?'**
+  String get returnHowMany;
+
+  /// No description provided for @returnPickOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one tire to return'**
+  String get returnPickOne;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @yourAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get yourAccount;
+
+  /// No description provided for @helpAndOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and offers'**
+  String get helpAndOffers;
+
+  /// No description provided for @referenceTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the reference from your receipt'**
+  String get referenceTooShort;
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get openInMaps;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get serverAddress;
+
+  /// No description provided for @serverHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address your TireHub administrator gave you.'**
+  String get serverHelp;
+
+  /// No description provided for @serverConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get serverConnect;
+
+  /// No description provided for @serverInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a site address that starts with https, for example https://erp.example.com'**
+  String get serverInvalid;
+
+  /// No description provided for @serverNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No TireHub site answered at this address. Check the spelling and your internet connection.'**
+  String get serverNotFound;
+
+  /// No description provided for @serverReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the original address'**
+  String get serverReset;
 }
 
 class _AppLocalizationsDelegate

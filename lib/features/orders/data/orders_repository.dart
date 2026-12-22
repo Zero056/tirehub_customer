@@ -14,7 +14,7 @@ class OrdersRepository {
         'delivery_method': deliveryMethod,
         'with_installation': withInstallation ? 1 : 0,
         'coupon_code': (coupon?.isEmpty ?? true) ? null : coupon,
-      });
+      }, readOnly: true);
 
   Future<Map<String, dynamic>> placeOrder({
     required List<Map<String, dynamic>> items,
