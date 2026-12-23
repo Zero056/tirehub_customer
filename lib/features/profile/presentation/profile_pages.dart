@@ -115,6 +115,7 @@ class ProfilePage extends ConsumerWidget {
               label: Text(t.logout),
               onPressed: () => ref.read(sessionProvider.notifier).logout(),
             ),
+            const ZeroZoomMark(),
           ]);
         },
       ),

@@ -66,6 +66,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 const SizedBox(height: 8),
                 OutlinedButton(onPressed: () => context.push('/register'), child: Text(t.register)),
                 const ServerLink(),
+                const ZeroZoomMark(),
               ]),
             ),
           ),
